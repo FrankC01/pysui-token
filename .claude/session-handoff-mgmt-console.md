@@ -1,21 +1,31 @@
 # Plan Handoff — pysui-driven Management Console (Backlog #2)
 
-**Status:** Active — Phase 1 (Elaboration & Background), iterating
-**Process:** Plan (six-phase policy) — Frank explicitly chose to iterate Phases 1–5 multiple times (likely once per major command/module area) rather than a single linear pass through all phases.
+**Status:** Active — Iteration 1 COMPLETE (all phases 1–5 done); Iteration 2 pending Frank's scope direction
+**Process:** Plan (six-phase policy) — Frank iterates Phases 1–5 multiple times (once per major command/module area) rather than a single linear pass.
 **GitHub issue:** None — Frank declined when asked at Phase 1 start.
 
-## Phase Status
+## Iteration 1 — Console Skeleton + `publish` Command — COMPLETE
 
-| Phase | Status | Notes |
+**Scope:** Overall framework/CLI skeleton + the `publish` command only. Mint/distribute deferred to later iterations.
+
+### Phase Completion Status
+
+| Phase | Status | Summary |
 |---|---|---|
-| 1 — Elaboration & Background | In Progress | Iteration #1 scoped to: overall framework/CLI skeleton + the `publish` command only. Mint/distribute explicitly deferred to a later iteration. |
-| 2 — Use Case Development | Pending | Not started |
-| 3 — Analysis & Impact Identification | Pending | Not started |
-| 4 — Implementation Design | Pending | Not started |
-| 5 — Implementation & Testing | Pending | Not started |
-| 6 — Post Mortem | Pending | Not started |
+| 1 — Elaboration & Background | Complete | Researched pysui's publish API via pysui-mcp; confirmed `client.transaction()` → `txn.publish()` → `txn.transfer_objects()` → `txn.build_and_sign()` → `client.execute()` pattern. Validated CLI skeleton pattern from pysui's `walletg.py`/`cmd_argsg.py`/`cmdsg.py` samples. |
+| 2 — Use Case Development | Complete | Actor: single admin operator (devnet-only). Scenarios: happy-path publish, wrong network, insufficient gas, re-publish, missing capability objects, recording IDs for downstream consumers. |
+| 3 — Analysis & Impact Identification | Complete | Console package did not exist (greenfield); env/ venv pre-configured with pysui; PysuiConfiguration defaults to devnet; pysui_token/Move.toml already pinned to devnet chain ID. Risk flagged: devnet chain-id pin can drift if Mysten resets public devnet. |
+| 4 — Implementation Design | Complete | Four files designed: `console/__init__.py`, `console/cmd_args.py`, `console/cmds.py`, `console/__main__.py`. Kwargs-only handlers, public module-level constants (`PACKAGE`, `UPGRADE_CAP`, `TREASURY_CAP`, `DENY_CAP`, `METADATA_CAP`) populated after publish. |
+| 5 — Implementation & Testing | Complete | All 4 files implemented. Fixed Pylance/Pylint issues (pyrightconfig.json, `# pylint: disable=global-statement`). Corrected transaction-result parsing: objects from `result.result_data.effects.changed_objects`. IMPORTANT: Auto-detection logic for UpgradeCap/MetadataCap/PACKAGE fixed (type-fragment parsing + new `_type_param_by_type_fragment()` helper) but NOT YET validated by a live publish run — Frank hand-verified fixes against known type strings but intentionally has not re-run publish to avoid multiple packages on devnet. Validation blocked until the next devnet wipe (~week of 2026-07-14). Fixed .vscode/settings.json (moved `black-formatter.args` from language-block to top level so Black Formatter receives `--line-length 120` correctly). |
+| 6 — Post Mortem | Skipped | Frank declared iteration 1 done and moved directly to scoping iteration 2 (no formal post-mortem ceremony). No issues to promote to global CLAUDE.md rules. |
 
-Per Plan Structure Policy, phases are gated — do not advance until Frank explicitly signals the current iteration's phase is done and reviews findings.
+## Iteration 2 — NOT STARTED
+
+**Scope:** Pending Frank's direction. Likely mint/distribute commands per earlier plan notes, but awaiting explicit go-ahead.
+
+## Open Items
+
+- **Live validation of iteration 1's object-detection fix** — blocked until next devnet wipe (~2026-07-14). Frank hardcoded the five module-level constants in `console/cmds.py` with actual object IDs from the one successful publish, so the `publish` command is currently functional but the auto-detection logic (UpgradeCap fragment fixes, MetadataCap module location fix, PACKAGE type-param parsing) has not been exercised on-chain since the fixes were applied. Do not gate iteration 2 on this — it will be validated organically when the devnet resets.
 
 ## Files Modified This Session
 
@@ -82,8 +92,6 @@ Per Plan Structure Policy, phases are gated — do not advance until Frank expli
 
 ## Exact Next Step (resume cold here)
 
-1. Continue Phase 1 knowledge-exhaustion for iteration #1 (framework skeleton + `publish` command). Keep asking "anything else?" — Frank explicitly said he has more to share and will say when this iteration's Phase 1 is done. Do not propose moving to Phase 2 until he signals that.
-2. Once Phase 1 iteration #1 closes, present findings for Frank's review before advancing (Plan Structure Policy — phases are gated, no back-to-back advancement without his comment/sign-off).
-3. Remember: Frank intends to iterate Phases 1–5 multiple times — likely once per major command/module area (framework+publish done first, then mint, then distribute, etc.) rather than covering the whole console in one Phase-1-through-5 pass. Confirm scope with Frank at the start of each new iteration if it isn't already clear.
-4. When Phase 5 (implementation) eventually starts, apply: kwargs-only functions, no `Any` type hints, docstrings on everything, the exact copyright header format from global `~/.claude/CLAUDE.md`, and public (non-underscore) module-level placeholder constants (`PACKAGE`, `UPGRADE_CAP`, `TREASURY_CAP`, `DENY_CAP`, `METADATA_CAP`).
-5. Ask Frank whether a branch should be created when implementation (Phase 4/5) begins — per Branch Lifecycle policy, branch name requires his explicit approval at that point.
+1. **Iteration 2 is not yet scoped.** Wait for Frank to state what he wants in iteration 2 (expected: mint/distribute commands, but do not assume — ask for explicit direction).
+2. When Frank scopes iteration 2, restart the phase cycle: Phase 1 (Elaboration), then gate on his sign-off before Phase 2, etc. Apply the same multi-iteration pattern as iteration 1 — do not collapse all remaining work into one Phase-1-through-5 cycle.
+3. **Live validation item:** Iteration 1's publish command auto-detection fixes (UpgradeCap fragment, MetadataCap module-location, PACKAGE type-param parsing) are not validated yet — blocked until devnet wipe (~2026-07-14). When that happens, Frank will test a fresh publish run against the fixed logic. No action needed on this from the assistant until then.

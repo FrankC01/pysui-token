@@ -60,11 +60,12 @@ Target 0.1.0). Backlog file sentinel now at #3. Item #1 is complete and archived
 
 **Task #1 is Closed** — see "Task #1 — Closed" below.
 
-**Plan — Active:** Backlog item #2 (pysui-driven management console) has been promoted to a
-Plan. Full plan state (phase status, decisions, next steps) lives in
-`.claude/session-handoff-mgmt-console.md` — read that file for anything beyond a one-line
-status. Frank is iterating Phases 1-5 multiple times rather than one linear pass; current
-iteration is Phase 1, scoped to the framework skeleton + `publish` command only.
+**Plan — Active:** Backlog item #2 (pysui-driven management console) is a multi-iteration Plan.
+Full plan state (phase status, decisions, next steps) lives in `.claude/session-handoff-mgmt-console.md`.
+**Iteration 1 (framework skeleton + `publish` command) is COMPLETE** — all phases 1–5 done;
+phase 6 (post mortem) skipped per Frank's choice.
+**Iteration 2** — scope pending Frank's direction (expected: mint/distribute, but awaiting explicit go-ahead).
+Open item: live validation of iteration 1's object-detection fixes blocked until next devnet wipe (~2026-07-14).
 
 ### Housekeeping completed (2026-07-06, continued)
 - Global memory hygiene: a new feedback memory (fact-vs-assumption discipline — never guess/
