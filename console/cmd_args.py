@@ -99,4 +99,10 @@ def build_parser(*, argv: list[str]) -> argparse.Namespace:
     )
     mint_parser.set_defaults(subcommand="mint")
 
+    export_ids_parser = subparser.add_parser(
+        "export-ids",
+        help="Export captured object ids to ~/.pysui/pysui_token_<date>.json.",
+    )
+    export_ids_parser.set_defaults(subcommand="export-ids")
+
     return parser.parse_args(argv)

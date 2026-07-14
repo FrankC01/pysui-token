@@ -6,20 +6,26 @@
 """Command handlers for the pysui-token management console."""
 
 import argparse
+import datetime
+import json
+import pathlib
+import re
 import sys
 
 import pysui.sui.sui_common.sui_commands as cmd
 from pysui.abstracts.async_client import AsyncClientBase
 import pysui.sui.sui_grpc.suimsgs.sui.rpc.v2 as sui_prot
 
-PACKAGE: str | None = "0xb0eaf410ca6c030f450fb0ab96e497c6007c7284f688674e78aedd1c495bd760"
+_CONSOLE_MODULE_PATH = pathlib.Path(__file__)
+
+PACKAGE: str | None = "0x9ba6ae824a3d9b281041d0b0d1f4b407121669ea84a11cfea3b3d390b4a8c10d"
 
 
-UPGRADE_CAP: str | None = "0x60b999de0d5bcc6efe1f454295ea873d606098b1a4792b981f63693819b6ad3a"
+UPGRADE_CAP: str | None = "0x124dadd69e93cf77281ab6462bdac77cb704b1567599055ffd766e2a25b458d6"
 
-TREASURY_CAP: str | None = "0x6a35fc817478d48472aae2b4535e604d180a133fab121bc38e7eef2748715b39"
-DENY_CAP: str | None = "0x0c4babb3bd2f573f8af68a43e05322af1556dbfe4285999fbf62b0ad56fdd8c3"
-METADATA_CAP: str | None = "0x0468096a8a21cc74936edf85ef820f17cc6865636d6b37cec6a02148fd014392"
+TREASURY_CAP: str | None = "0x028956f3640964cd5b402863e441690399358488cbbf27db8b61ad816a945ad9"
+DENY_CAP: str | None = "0x90a546b595b5fa12d83fab098c44d1b57c48b95b659e6e7a44b7203887439ea2"
+METADATA_CAP: str | None = "0xcc82911e314a15aed4e33f20183fa975674f654ffcccd008b13036946827dc4f"
 
 _PACKAGE_TYPE = "package"
 _UPGRADE_CAP_TYPE = "::package::UpgradeCap"
@@ -59,6 +65,29 @@ def _object_id_by_exact_type(*, objects: list, object_type: str) -> str | None:
         if getattr(obj, "object_type", None) == object_type:
             return getattr(obj, "object_id", None)
     return None
+
+
+def _persist_defaults(*, values: dict[str, str | None]) -> None:
+    """Rewrite this module's own source file, updating module-level default literals.
+
+    Keeps ``console/cmds.py``'s hardcoded defaults in sync with the last successful
+    devnet transaction, so the next console invocation starts from current ids
+    instead of stale ones.
+
+    :param values: Mapping of module-level constant name to its new value
+    :type values: dict[str, str | None]
+    """
+    source = _CONSOLE_MODULE_PATH.read_text(encoding="utf-8")
+    for name, value in values.items():
+        literal = "None" if value is None else f'"{value}"'
+        source = re.sub(
+            rf"^{name}: str \| None = .*$",
+            f"{name}: str | None = {literal}",
+            source,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    _CONSOLE_MODULE_PATH.write_text(source, encoding="utf-8")
 
 
 async def publish(*, client: AsyncClientBase, args: argparse.Namespace) -> None:
@@ -106,15 +135,16 @@ async def publish(*, client: AsyncClientBase, args: argparse.Namespace) -> None:
     PACKAGE = _object_id_by_exact_type(objects=objects, object_type=_PACKAGE_TYPE)
 
     found = {
-        "package": PACKAGE,
-        "upgrade_cap": UPGRADE_CAP,
-        "treasury_cap": TREASURY_CAP,
-        "deny_cap": DENY_CAP,
-        "metadata_cap": METADATA_CAP,
+        "PACKAGE": PACKAGE,
+        "UPGRADE_CAP": UPGRADE_CAP,
+        "TREASURY_CAP": TREASURY_CAP,
+        "DENY_CAP": DENY_CAP,
+        "METADATA_CAP": METADATA_CAP,
     }
+    _persist_defaults(values=found)
     for name, value in found.items():
         status = value if value else "NOT FOUND"
-        print(f"{name}: {status}")
+        print(f"{name.lower()}: {status}")
 
 
 async def mint(*, client: AsyncClientBase, args: argparse.Namespace) -> None:
@@ -160,4 +190,33 @@ async def mint(*, client: AsyncClientBase, args: argparse.Namespace) -> None:
     print(f"Minted {args.amount} PYST to {args.recipient}")
 
 
-CONSOLE_CMD_DISPATCH = {"publish": publish, "mint": mint}
+async def export_ids(*, client: AsyncClientBase, args: argparse.Namespace) -> None:
+    """Export the currently captured object ids to a JSON file under ``~/.pysui``.
+
+    Writes ``package_id``, ``upgrade_cap``, ``treasury_cap``, ``deny_cap``, and
+    ``metadata_cap`` from this module's current state to
+    ``~/.pysui/pysui_token_<YYYY-MM-DD>.json``.
+
+    :param client: An active pysui async client (unused, kept for dispatch signature parity)
+    :type client: AsyncClientBase
+    :param args: Parsed arguments for the ``export-ids`` subcommand (unused, kept for
+        dispatch signature parity)
+    :type args: argparse.Namespace
+    """
+    ids = {
+        "package_id": PACKAGE,
+        "upgrade_cap": UPGRADE_CAP,
+        "treasury_cap": TREASURY_CAP,
+        "deny_cap": DENY_CAP,
+        "metadata_cap": METADATA_CAP,
+    }
+
+    output_dir = pathlib.Path.home() / ".pysui"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"pysui_token_{datetime.date.today().isoformat()}.json"
+    output_path.write_text(json.dumps(ids, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Wrote {output_path}")
+
+
+CONSOLE_CMD_DISPATCH = {"publish": publish, "mint": mint, "export-ids": export_ids}
