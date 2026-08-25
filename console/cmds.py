@@ -18,14 +18,14 @@ import pysui.sui.sui_grpc.suimsgs.sui.rpc.v2 as sui_prot
 
 _CONSOLE_MODULE_PATH = pathlib.Path(__file__)
 
-PACKAGE: str | None = "0xfc167cb07ec07e8713f0b5ad6522ccb20b91b22c730dd9e48bc18afef8593929"
+PACKAGE: str | None = "0x555a30e26e446cab362e213a87ccf2c0e311e945fdaeb239e7fa3b2dc52d9a30"
 
 
-UPGRADE_CAP: str | None = "0xb6eabb5f0cc4671b3aeac3d27865fc7df2000f1e047ec838f8fa61e143edb093"
+UPGRADE_CAP: str | None = "0xddd1e8f58f125b4eceef54d1ade95ead7985e5da63360cb4d7db0be38c9d0031"
 
-TREASURY_CAP: str | None = "0xdbc374a923909641bf27fde87a75552ed84b02e7fb844084067001d38c33742a"
-DENY_CAP: str | None = "0x16ab15b0e5153bfe1fdf7871a845494192cb2240c6e07a09a9a71b0603e1955f"
-METADATA_CAP: str | None = "0xcfb7c92894c391a292644130d36715966715f86eeaf5fe552c59cde52b98d719"
+TREASURY_CAP: str | None = "0xe2bf1270c734f285480224f0389eebcb368895e37baddb5278b0c2e05ad49362"
+DENY_CAP: str | None = "0xc7a65f0939b01d8450bd4d99a40ef25082dc071d998eaa26c96b894f10bdf1db"
+METADATA_CAP: str | None = "0x4634f23f51714a6751edaf8c49affa62608739664f47e0f8bf56a1b1adf7d225"
 
 _PACKAGE_TYPE = "package"
 _UPGRADE_CAP_TYPE = "::package::UpgradeCap"

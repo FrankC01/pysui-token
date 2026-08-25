@@ -5,7 +5,7 @@ license = "Apache 2.0"   # e.g., "MIT", "GPL", "Apache 2.0"
 # authors = ["..."]      # e.g., ["Joe Smith (joesmith@noemail.com)", "John Snow (johnsnow@noemail.com)"]
 
 [environments]
-devnet = "62f06689"
+devnet = "5a5b770f"
 
 # Read more about the package management system options:
 # https://docs.sui.io/guides/developer/packages/move-package-management
